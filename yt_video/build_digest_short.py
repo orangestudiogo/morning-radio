@@ -839,10 +839,10 @@ def render_digest_short_video(
                 arrow.close()
                 canvas.drawPath(arrow, skia.Paint(Color=skia.Color(250, 204, 21, cta_alpha), AntiAlias=True))
                 canvas.drawString(
-                    "完整 25 分鐘解析 • 點左下角相關影片或留言區",
+                    "完整 25 分鐘解析 • 點左下角「相關影片」或頭像",
                     122,
                     1560,
-                    fonts[30],
+                    fonts[29],
                     skia.Paint(Color=skia.Color(254, 249, 195, cta_alpha), AntiAlias=True),
                 )
 
@@ -964,13 +964,11 @@ def main():
     (out_dir / f"{args.date}_reels_caption.txt").write_text(reels_caption, encoding="utf-8")
     print(f"[digest-short] Title: {title}", flush=True)
 
-    ep_page_url = f"{os.getenv('PODCAST_BASE_URL', 'https://orangestudiogo.github.io/morning-radio').rstrip('/')}/episodes/{args.date[:10]}.html"
-    long_url = f"https://youtu.be/{args.long_video_id.strip()}" if args.long_video_id.strip() else YT_CHANNEL_URL
     short_comment = (
-        "☕ 想聽今天完整 25 分鐘詳細解析？直接點這裡 👇\n"
-        f"▶️ YouTube 完整影音版：{long_url}\n"
-        f"📖 文字逐字稿＋全平台收聽（Spotify / Apple / KKBOX）：{ep_page_url}\n\n"
-        "每天早上 07:00 前準時更新・零政治口水，歡迎訂閱一起邊喝咖啡邊聊世界！"
+        "☕ 想聽今天完整 25 分鐘詳細解析？\n"
+        "👉 直接點影片左下角「相關影片」一鍵跳轉，或點頻道頭像 @OrangeStudiogo 進入主頁收看！\n"
+        "（YouTube Shorts 留言區不支援點擊網址，文字逐字稿與 Spotify / Apple / KKBOX 連結都在頻道頭像簡介裡👇）\n\n"
+        "💬 今天這 3 件國際大事你最關注哪一件？留言區一起聊！"
     )
     short_comment_path = out_dir / f"{args.date}_youtube_short_comment.txt"
     short_comment_path.write_text(short_comment, encoding="utf-8")
