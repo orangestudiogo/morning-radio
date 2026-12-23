@@ -347,10 +347,21 @@ def synthesize_digest_turns(plan: Dict, work_dir: Path, ref_repo_dir: Path) -> T
     wife_ref_text = cc.convert(WIFE_REF_TEXT)
     husband_ref_text = cc.convert(HUSBAND_REF_TEXT)
 
-    # Strictly drop any legacy spoken CTA turns so completion rate stays 90%+
-    active_turns = [t for t in plan["turns"] if t.get("act") != "cta"]
+    # Strictly drop any legacy long spoken CTA turns so completion rate stays 90%+
+    active_turns = [dict(t) for t in plan["turns"] if t.get("act") != "cta"]
     if not active_turns:
-        active_turns = list(plan["turns"])
+        active_turns = [dict(t) for t in plan["turns"]]
+
+    # Append a crisp ~1.5s spoken pointer on the final turn if not already mentioned
+    if active_turns:
+        last_t = active_turns[-1]
+        tts_tail = (last_t.get("tts_text") or "").strip()
+        cap_tail = (last_t.get("caption_text") or tts_tail).strip()
+        if not any(k in tts_tail for k in ("左下角", "完整版", "完整解析", "留言")):
+            sep = "" if tts_tail.endswith(("！", "。", "？", "!", ".", "?")) else "。"
+            last_t["tts_text"] = f"{tts_tail}{sep}詳細解析點左下角看完整版！"
+            csep = "" if cap_tail.endswith(("！", "。", "？", "!", ".", "?")) else "。"
+            last_t["caption_text"] = f"{cap_tail}{csep}詳細解析點左下角看完整版！"
 
     print(f"[digest-tts] Loading {MODEL_ID} on CUDA bf16 for {len(active_turns)} ad-free short turns...", flush=True)
     model = FasterQwen3TTS.from_pretrained(
@@ -737,7 +748,7 @@ def render_digest_short_video(
     draw_stroked_text(bg_cv, plan["top_line1"], W / 2.0, 204, fonts[68], skia.Color(255, 255, 255), stroke_w=10.0, align="center")
     draw_stroked_text(bg_cv, plan["top_line2"], W / 2.0, 286, fonts[62], skia.Color(253, 224, 71), stroke_w=10.0, align="center")
     static_bg_snap = bg_surf.makeImageSnapshot()
-    cta_start = max(4.0, total_dur - 4.5)
+    cta_start = max(4.0, total_dur - 5.2)
 
     # Determine act spans so continuous turns in the same act share one smooth stage animation
     act_spans: List[Dict] = []
@@ -811,27 +822,28 @@ def render_digest_short_video(
                     draw_stroked_text(canvas, cl, 56, cy_cap, fonts[60], skia.Color(255, 255, 255), stroke_w=10.0, align="left")
                     cy_cap += 78.0
 
-            # Silent minimalist tail CTA fades in ONLY during final 4.5s (zero spoken ad!)
+            # High-contrast bottom-left CTA callout during final 5.2s (points straight to YouTube Related Video)
             if t >= cta_start:
-                cta_alpha = int(255 * min(1.0, (t - cta_start) / 0.45))
+                cta_alpha = int(255 * min(1.0, (t - cta_start) / 0.35))
                 draw_rrect(
-                    canvas, 54, 1522, 790, 62, 16,
-                    fill=skia.Color(15, 23, 42, int(228 * cta_alpha / 255)),
-                    stroke=skia.Color(56, 189, 248, int(190 * cta_alpha / 255)),
-                    stroke_w=2.0,
+                    canvas, 54, 1516, 824, 68, 18,
+                    fill=skia.Color(15, 23, 42, int(242 * cta_alpha / 255)),
+                    stroke=skia.Color(250, 204, 21, int(235 * cta_alpha / 255)),
+                    stroke_w=3.0,
                 )
-                tri = skia.Path()
-                tri.moveTo(82, 1540)
-                tri.lineTo(82, 1566)
-                tri.lineTo(103, 1553)
-                tri.close()
-                canvas.drawPath(tri, skia.Paint(Color=skia.Color(250, 204, 21, cta_alpha), AntiAlias=True))
+                # Bold downward-pointing gold arrow badge toward bottom-left Related Video button
+                arrow = skia.Path()
+                arrow.moveTo(82, 1534)
+                arrow.lineTo(106, 1534)
+                arrow.lineTo(94, 1564)
+                arrow.close()
+                canvas.drawPath(arrow, skia.Paint(Color=skia.Color(250, 204, 21, cta_alpha), AntiAlias=True))
                 canvas.drawString(
-                    "完整 25 分鐘早報 • 點左下角頭像或相關影片",
-                    120,
-                    1563,
-                    fonts[29],
-                    skia.Paint(Color=skia.Color(241, 245, 249, cta_alpha), AntiAlias=True),
+                    "完整 25 分鐘解析 • 點左下角相關影片或留言區",
+                    122,
+                    1560,
+                    fonts[30],
+                    skia.Paint(Color=skia.Color(254, 249, 195, cta_alpha), AntiAlias=True),
                 )
 
             # Progress bar
@@ -866,6 +878,7 @@ def main():
     parser.add_argument("--ref-repo-dir", default="", help="Optional repo dir containing assets/refs")
     parser.add_argument("--fps", type=int, default=24, help="Output FPS (default 24 for smooth mobile playback)")
     parser.add_argument("--upload", action="store_true", help="Upload to YouTube")
+    parser.add_argument("--long-video-id", default="", help="Today's full-length YouTube video ID for auto comment funnel")
     parser.add_argument("--privacy", default="public", choices=["private", "unlisted", "public"])
     args = parser.parse_args()
 
@@ -951,6 +964,17 @@ def main():
     (out_dir / f"{args.date}_reels_caption.txt").write_text(reels_caption, encoding="utf-8")
     print(f"[digest-short] Title: {title}", flush=True)
 
+    ep_page_url = f"{os.getenv('PODCAST_BASE_URL', 'https://orangestudiogo.github.io/morning-radio').rstrip('/')}/episodes/{args.date[:10]}.html"
+    long_url = f"https://youtu.be/{args.long_video_id.strip()}" if args.long_video_id.strip() else YT_CHANNEL_URL
+    short_comment = (
+        "☕ 想聽今天完整 25 分鐘詳細解析？直接點這裡 👇\n"
+        f"▶️ YouTube 完整影音版：{long_url}\n"
+        f"📖 文字逐字稿＋全平台收聽（Spotify / Apple / KKBOX）：{ep_page_url}\n\n"
+        "每天早上 07:00 前準時更新・零政治口水，歡迎訂閱一起邊喝咖啡邊聊世界！"
+    )
+    short_comment_path = out_dir / f"{args.date}_youtube_short_comment.txt"
+    short_comment_path.write_text(short_comment, encoding="utf-8")
+
     if args.upload:
         up_cmd = [
             sys.executable, str(REPO_DIR / "youtube_uploader.py"),
@@ -958,6 +982,7 @@ def main():
             "--title", title,
             "--description-file", str(out_dir / f"{args.date}_youtube_short_desc.txt"),
             "--tags", ",".join(meta["tags"]),
+            "--comment-file", str(short_comment_path),
             "--no-playlist",
             "--privacy", args.privacy,
         ]

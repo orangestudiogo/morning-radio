@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -42,7 +43,7 @@ def fetch_youtube_recent(limit: int = 14) -> None:
 
 def fetch_op3_info() -> None:
     feed_url = f"{PODCAST_BASE_URL}/feed.xml"
-    guid = compute_podcast_guid(feed_url)
+    guid = os.environ.get("PODCAST_GUID", "60396624-eba9-5973-a160-a540486b669d").strip() or compute_podcast_guid(feed_url)
     print(f"\n=== Podcast OP3 Cross-Platform Analytics (Free / IAB) ===")
     print(f"RSS Feed   : {feed_url}")
     print(f"Show GUID  : {guid}")

@@ -449,6 +449,7 @@ def main():
     print(f"[daily-yt] Rendering {out_mp4.name} via Skia + RTX 4070 h264_nvenc (24fps)...", flush=True)
     subprocess.run(render_cmd, cwd=str(REPO_DIR), check=True)
 
+    long_video_id = ""
     if not args.skip_upload:
         up_cmd = [
             sys.executable, str(REPO_DIR / "youtube_uploader.py"),
@@ -461,7 +462,16 @@ def main():
             "--privacy", args.privacy,
         ]
         print(f"[daily-yt] Uploading to YouTube as {args.privacy}...", flush=True)
-        subprocess.run(up_cmd, cwd=str(REPO_DIR), check=True)
+        up_proc = subprocess.Popen(up_cmd, cwd=str(REPO_DIR), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+        assert up_proc.stdout is not None
+        for line in up_proc.stdout:
+            print(line, end="", flush=True)
+            m_vid = re.search(r"https://youtu\.be/([A-Za-z0-9_-]{11})", line)
+            if m_vid:
+                long_video_id = m_vid.group(1)
+        rc_up = up_proc.wait()
+        if rc_up != 0:
+            raise subprocess.CalledProcessError(rc_up, up_cmd)
 
     if args.with_shorts:
         publish_at_iso = ""
@@ -488,6 +498,8 @@ def main():
                 shorts_cmd.extend(["--digest-json", str(digest_json_path)])
             if not args.skip_upload:
                 shorts_cmd.extend(["--upload", "--privacy", args.privacy])
+                if long_video_id:
+                    shorts_cmd.extend(["--long-video-id", long_video_id])
             print("[daily-yt] Generating daily Top-3 News Digest 9:16 YouTube Shorts...", flush=True)
         else:
             short_plan_path = OUT_DIR / f"{date_str}_short_plan.json"
@@ -504,6 +516,8 @@ def main():
                 shorts_cmd.extend(["--short-plan", str(short_plan_path)])
             if not args.skip_upload:
                 shorts_cmd.extend(["--upload", "--privacy", args.privacy])
+                if long_video_id:
+                    shorts_cmd.extend(["--long-video-id", long_video_id])
                 if publish_at_iso:
                     shorts_cmd.extend(["--publish-at", publish_at_iso])
             sched_note = f", scheduled for {publish_at_iso}" if publish_at_iso else ""
