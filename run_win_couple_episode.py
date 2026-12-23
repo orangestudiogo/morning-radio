@@ -228,10 +228,12 @@ def publish_to_gh_pages(today: str, script_data: Dict, mp3_path: Path, md_path: 
             # Rebuild RSS feed, Google SEO episode pages + sitemap, & copy web assets
             build_rss_feed(wt)
             build_seo_pages(wt)
-            for asset_name in ("index.html", "listen.html", "cover.jpg", "googleb4661c6aab59a89e.html"):
+            for asset_name in ("index.html", "listen.html", "cover.jpg"):
                 src_asset = BASE_DIR / "web" / asset_name
                 if src_asset.exists():
                     shutil.copy2(src_asset, wt / asset_name)
+
+            new_feed_text = (wt / "feed.xml").read_text(encoding="utf-8") if (wt / "feed.xml").exists() else ""
 
             subprocess.run(["git", "add", "-A"], cwd=str(wt), check=True)
             status = subprocess.check_output(["git", "status", "--porcelain"], cwd=str(wt), text=True).strip()
@@ -243,6 +245,31 @@ def publish_to_gh_pages(today: str, script_data: Dict, mp3_path: Path, md_path: 
                 print("[publish] No changes to push.", flush=True)
         finally:
             subprocess.run(["git", "worktree", "remove", "--force", str(wt)], cwd=str(BASE_DIR), check=False)
+
+        # Best-effort mirror of feed.xml (with itunes:new-feed-url) to old-origin so Spotify/KKBOX never miss an episode during RSS migration
+        if new_feed_text:
+            try:
+                remotes = subprocess.check_output(["git", "remote"], cwd=str(BASE_DIR), text=True).splitlines()
+                if "old-origin" in remotes:
+                    wt_old = Path(tmp) / "old-gh-pages"
+                    subprocess.run(["git", "fetch", "old-origin", "gh-pages", "--depth=1"], cwd=str(BASE_DIR), check=True)
+                    subprocess.run(["git", "worktree", "add", "--detach", str(wt_old), "old-origin/gh-pages"], cwd=str(BASE_DIR), check=True)
+                    try:
+                        new_feed_url = os.environ.get("PODCAST_BASE_URL", "https://orangestudiogo.github.io/morning-radio").rstrip("/") + "/feed.xml"
+                        mirrored = new_feed_text
+                        if "<itunes:new-feed-url>" not in mirrored:
+                            mirrored = mirrored.replace("<channel>", f"<channel>\n    <itunes:new-feed-url>{new_feed_url}</itunes:new-feed-url>", 1)
+                        (wt_old / "feed.xml").write_text(mirrored, encoding="utf-8")
+                        subprocess.run(["git", "add", "feed.xml"], cwd=str(wt_old), check=True)
+                        st_old = subprocess.check_output(["git", "status", "--porcelain"], cwd=str(wt_old), text=True).strip()
+                        if st_old:
+                            subprocess.run(["git", "commit", "-m", f"Mirror {today} feed.xml with itunes:new-feed-url"], cwd=str(wt_old), check=True)
+                            subprocess.run(["git", "push", "old-origin", "HEAD:refs/heads/gh-pages"], cwd=str(wt_old), check=True)
+                            print("[publish] ✅ Mirrored feed.xml to old-origin for Spotify/KKBOX continuity.", flush=True)
+                    finally:
+                        subprocess.run(["git", "worktree", "remove", "--force", str(wt_old)], cwd=str(BASE_DIR), check=False)
+            except Exception as e:
+                print(f"[publish] ⚠️ old-origin feed mirror skipped (non-fatal): {e}", flush=True)
 
 
 def main() -> None:
