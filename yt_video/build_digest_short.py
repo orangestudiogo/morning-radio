@@ -964,11 +964,12 @@ def main():
     (out_dir / f"{args.date}_reels_caption.txt").write_text(reels_caption, encoding="utf-8")
     print(f"[digest-short] Title: {title}", flush=True)
 
+    topic_choices = " / ".join(f"{num_emojis[i]} {st['chapter']}" for i, st in enumerate(plan["stories"][:3]))
     short_comment = (
         "☕ 想聽今天完整 25 分鐘詳細解析？\n"
         "👉 直接點影片左下角「相關影片」一鍵跳轉，或點頻道頭像 @OrangeStudiogo 進入主頁收看！\n"
         "（YouTube Shorts 留言區不支援點擊網址，文字逐字稿與 Spotify / Apple / KKBOX 連結都在頻道頭像簡介裡👇）\n\n"
-        "💬 今天這 3 件國際大事你最關注哪一件？留言區一起聊！"
+        f"💬 今天這 3 件國際大事（{topic_choices}），你最關注哪一件？留言區一起聊！"
     )
     short_comment_path = out_dir / f"{args.date}_youtube_short_comment.txt"
     short_comment_path.write_text(short_comment, encoding="utf-8")
