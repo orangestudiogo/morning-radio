@@ -23,7 +23,7 @@ import skia
 BRAND_NAME = "早安咖啡聊世界"
 YT_CHANNEL_HANDLE = "@orangestudiogo"
 YT_CHANNEL_URL = f"https://www.youtube.com/{YT_CHANNEL_HANDLE}"
-DEFAULT_RSS_URL = "https://cheyuan1115.github.io/tesla-morning-radio/feed.xml"
+DEFAULT_RSS_URL = "https://orangestudiogo.github.io/morning-radio/feed.xml"
 WEEKDAYS_ZH = ["一", "二", "三", "四", "五", "六", "日"]
 
 # High-search-volume entities for dynamic YouTube tags & story scoring (Taiwan audience)
@@ -728,7 +728,7 @@ def build_seo_metadata(
 
     spotify_url = os.getenv("SPOTIFY_SHOW_URL", "").strip()
     apple_url = os.getenv("APPLE_PODCAST_URL", "").strip()
-    listen_url = os.getenv("PODCAST_LISTEN_URL", "https://cheyuan1115.github.io/tesla-morning-radio/listen.html").strip()
+    listen_url = os.getenv("PODCAST_LISTEN_URL", "https://orangestudiogo.github.io/morning-radio/listen.html").strip()
     support_url = os.getenv("SUPPORT_URL", "https://buymeacoffee.com/EricChen1115").strip()
     rss_url = os.getenv("PODCAST_RSS_URL", "").strip() or DEFAULT_RSS_URL
 

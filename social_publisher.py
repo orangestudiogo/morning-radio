@@ -132,7 +132,7 @@ def exchange_and_save_meta_tokens(app_id: str, app_secret: str, short_user_token
 
 def host_short_on_gh_pages(mp4_path: Path) -> str:
     """Upload/overwrite a single rolling latest_short.mp4 on free GitHub Pages for IG Graph API pull."""
-    base_url = os.getenv("PODCAST_BASE_URL", "https://cheyuan1115.github.io/tesla-morning-radio").rstrip("/")
+    base_url = os.getenv("PODCAST_BASE_URL", "https://orangestudiogo.github.io/morning-radio").rstrip("/")
     with tempfile.TemporaryDirectory(prefix="gh_short_host_") as tmp:
         wt = Path(tmp) / "gh-pages"
         subprocess.run(["git", "fetch", "origin", "gh-pages", "--depth=1"], cwd=str(BASE_DIR), check=True)

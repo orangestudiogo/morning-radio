@@ -25,7 +25,7 @@ except Exception:
 
 os.environ.setdefault("HOST_A_NAME", "Peggy")
 os.environ.setdefault("HOST_B_NAME", "Eric")
-os.environ.setdefault("PODCAST_BASE_URL", "https://cheyuan1115.github.io/tesla-morning-radio")
+os.environ.setdefault("PODCAST_BASE_URL", "https://orangestudiogo.github.io/morning-radio")
 os.environ.setdefault("PODCAST_EMAIL", "cheyuan@gmail.com")
 
 import numpy as np

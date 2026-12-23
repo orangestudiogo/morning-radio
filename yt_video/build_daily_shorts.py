@@ -1295,7 +1295,7 @@ def build_shorts_metadata_and_threads(
         step = (len(all_ch_items) - 1) / 5.0
         bullet_lines = [all_ch_items[int(round(i * step))] for i in range(6)]
 
-    listen_url = os.getenv("PODCAST_LISTEN_URL", "https://cheyuan1115.github.io/tesla-morning-radio/listen.html")
+    listen_url = os.getenv("PODCAST_LISTEN_URL", "https://orangestudiogo.github.io/morning-radio/listen.html")
     threads_post = (
         f"☕ {full_date_slash}（週{wd}）30 秒看完昨夜美股與全球 6 件大事（無政治口水）\n\n"
         + "\n".join(bullet_lines)
@@ -1306,7 +1306,7 @@ def build_shorts_metadata_and_threads(
     )
 
     reels_hash = " ".join(f"#{t.replace(' ', '')}" for t in tags[:5])
-    listen_url = os.getenv("PODCAST_LISTEN_URL", "https://cheyuan1115.github.io/tesla-morning-radio/listen.html")
+    listen_url = os.getenv("PODCAST_LISTEN_URL", "https://orangestudiogo.github.io/morning-radio/listen.html")
     reels_caption = (
         f"{base_title}\n\n"
         f"☕ 《{BRAND_NAME}》每天早上 07:00 前準時更新 25 分鐘國際財經科技早報（零政治口水、開車通勤剛剛好聽完）\n"

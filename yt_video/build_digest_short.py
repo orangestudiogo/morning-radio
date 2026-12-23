@@ -907,7 +907,7 @@ def main():
     bullets_block = "\n".join(story_bullets)
     spotify_url = os.getenv("SPOTIFY_SHOW_URL", "https://open.spotify.com/show/4bNAwvmj5kiXmhtFTJ7jWq")
     apple_url = os.getenv("APPLE_PODCAST_URL", "https://podcasts.apple.com/tw/podcast/id6850977836")
-    listen_url = os.getenv("PODCAST_LISTEN_URL", "https://cheyuan1115.github.io/tesla-morning-radio/listen.html")
+    listen_url = os.getenv("PODCAST_LISTEN_URL", "https://orangestudiogo.github.io/morning-radio/listen.html")
     support_url = os.getenv("SUPPORT_URL", "https://buymeacoffee.com/EricChen1115")
     desc = (
         f"☕ {BRAND_NAME}｜{args.date[:10]}（週{WEEKDAYS_ZH[dt.weekday()]}）今日 3 大國際新聞重點\n"

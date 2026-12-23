@@ -102,7 +102,8 @@ def build_rss_feed(output_dir: Path = OUTPUT_DIR) -> Path:
     ET.SubElement(channel, f"{{{ITUNES_NS}}}type").text = "episodic"
     ET.SubElement(channel, f"{{{ITUNES_NS}}}explicit").text = "false"
     ET.SubElement(channel, f"{{{ITUNES_NS}}}image", {"href": PODCAST_COVER_URL})
-    ET.SubElement(channel, f"{{{PODCAST_NS}}}guid").text = compute_podcast_guid(feed_self_url)
+    podcast_guid = os.environ.get("PODCAST_GUID", "60396624-eba9-5973-a160-a540486b669d").strip() or compute_podcast_guid(feed_self_url)
+    ET.SubElement(channel, f"{{{PODCAST_NS}}}guid").text = podcast_guid
     support_url = os.environ.get("SUPPORT_URL", "https://buymeacoffee.com/EricChen1115").strip()
     if support_url:
         ET.SubElement(channel, f"{{{PODCAST_NS}}}funding", {"url": support_url}).text = "☕ 請 Peggy & Eric 喝杯早安咖啡"
