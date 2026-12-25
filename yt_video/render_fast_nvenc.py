@@ -743,6 +743,7 @@ def main():
         if vname and vkey not in img_cache:
             vp = PUB_DIR / vname
             if vp.exists():
+                import numpy as np
                 vw, vh = 960, 540
                 raw = subprocess.check_output(
                     [
