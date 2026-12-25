@@ -352,16 +352,16 @@ def synthesize_digest_turns(plan: Dict, work_dir: Path, ref_repo_dir: Path) -> T
     if not active_turns:
         active_turns = [dict(t) for t in plan["turns"]]
 
-    # Append a crisp ~1.5s spoken pointer on the final turn if not already mentioned
+    # Append a crisp ~1.8s spoken channel pointer on the final turn if not already mentioned
     if active_turns:
         last_t = active_turns[-1]
         tts_tail = (last_t.get("tts_text") or "").strip()
         cap_tail = (last_t.get("caption_text") or tts_tail).strip()
-        if not any(k in tts_tail for k in ("左下角", "完整版", "完整解析", "留言")):
+        if not any(k in tts_tail for k in ("我們頻道", "我們的頻道", "左下角", "完整版", "完整國際新聞")):
             sep = "" if tts_tail.endswith(("！", "。", "？", "!", ".", "?")) else "。"
-            last_t["tts_text"] = f"{tts_tail}{sep}詳細解析點左下角看完整版！"
+            last_t["tts_text"] = f"{tts_tail}{sep}想看完整國際新聞，請點進我們的頻道！"
             csep = "" if cap_tail.endswith(("！", "。", "？", "!", ".", "?")) else "。"
-            last_t["caption_text"] = f"{cap_tail}{csep}詳細解析點左下角看完整版！"
+            last_t["caption_text"] = f"{cap_tail}{csep}想看完整國際新聞，請點進我們的頻道！"
 
     print(f"[digest-tts] Loading {MODEL_ID} on CUDA bf16 for {len(active_turns)} ad-free short turns...", flush=True)
     model = FasterQwen3TTS.from_pretrained(
@@ -839,7 +839,7 @@ def render_digest_short_video(
                 arrow.close()
                 canvas.drawPath(arrow, skia.Paint(Color=skia.Color(250, 204, 21, cta_alpha), AntiAlias=True))
                 canvas.drawString(
-                    "完整 25 分鐘解析 • 點左下角「相關影片」或頭像",
+                    "想看完整國際新聞 • 點左下角進我們頻道！",
                     122,
                     1560,
                     fonts[29],

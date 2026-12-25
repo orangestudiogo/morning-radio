@@ -1190,7 +1190,7 @@ def render_shorts_video(
                 arrow.close()
                 canvas.drawPath(arrow, skia.Paint(Color=skia.Color(250, 204, 21, cta_alpha), AntiAlias=True))
                 canvas.drawString(
-                    "完整 25 分鐘解析 • 點左下角「相關影片」或頭像",
+                    "想看完整國際新聞 • 點左下角進我們頻道！",
                     122,
                     1560,
                     f_cta,
