@@ -45,6 +45,7 @@ from news_fetcher import (
     format_light_digest,
     format_news_digest,
 )
+from media_cleanup import prune_local_media, prune_unlisted_mp3s
 from rss_builder import build_rss_feed
 from seo_pages_builder import build_seo_pages
 from script_generator import generate_full_episode_script
@@ -218,15 +219,11 @@ def publish_to_gh_pages(today: str, script_data: Dict, mp3_path: Path, md_path: 
             shutil.copy2(md_path, wt / f"{today}_script.md")
             (wt / f"{today}_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
 
-            # Prune files older than 14 days
-            cutoff = time.time() - 14 * 86400
-            for pattern in ("*.mp3", "*_meta.json", "*_script.*"):
-                for p in wt.glob(pattern):
-                    if p.stat().st_mtime < cutoff:
-                        p.unlink(missing_ok=True)
-
             # Rebuild RSS feed, Google SEO episode pages + sitemap, & copy web assets
             build_rss_feed(wt)
+            pruned = prune_unlisted_mp3s(wt)
+            if pruned:
+                print(f"[publish] Pruned {len(pruned)} MP3(s) no longer in feed: {', '.join(pruned)}", flush=True)
             build_seo_pages(wt)
             for asset_name in ("index.html", "listen.html", "cover.jpg"):
                 src_asset = BASE_DIR / "web" / asset_name
@@ -270,6 +267,12 @@ def publish_to_gh_pages(today: str, script_data: Dict, mp3_path: Path, md_path: 
                         subprocess.run(["git", "worktree", "remove", "--force", str(wt_old)], cwd=str(BASE_DIR), check=False)
             except Exception as e:
                 print(f"[publish] ⚠️ old-origin feed mirror skipped (non-fatal): {e}", flush=True)
+
+    try:
+        removed = prune_local_media(BASE_DIR, datetime.datetime.now(TAIPEI_TZ).date())
+        print(f"[cleanup] Removed {len(removed)} old local media item(s).", flush=True)
+    except Exception as e:
+        print(f"[cleanup] ⚠️ local media cleanup skipped (non-fatal): {e}", flush=True)
 
 
 def main() -> None:

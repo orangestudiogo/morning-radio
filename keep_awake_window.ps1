@@ -7,7 +7,7 @@ $ErrorActionPreference = "SilentlyContinue"
 
 Add-Type -Namespace Win32AwakeWindow -Name Power -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint esFlags);'
 
-$ES_CONTINUOUS = [uint32]0x80000000
+$ES_CONTINUOUS = [uint32]2147483648
 $ES_SYSTEM_REQUIRED = [uint32]0x00000001
 $HOLD_FLAGS = $ES_CONTINUOUS -bor $ES_SYSTEM_REQUIRED
 

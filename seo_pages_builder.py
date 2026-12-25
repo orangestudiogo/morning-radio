@@ -81,6 +81,20 @@ def _render_episode_page(
     page_title = f"[{date_str}] {title}｜早安咖啡聊世界"
     meta_desc = (summary[:155].rstrip("，、； ") + "…") if len(summary) > 155 else summary
 
+    has_audio = ep.get("_has_audio", True)
+    if has_audio:
+        audio_html = f'<audio controls preload="none" src="{html.escape(audio_url)}"></audio>'
+        media_ld = {
+            "associatedMedia": {
+                "@type": "MediaObject",
+                "contentUrl": audio_url,
+                "encodingFormat": "audio/mpeg",
+            }
+        }
+    else:
+        audio_html = "<p>本站只保留最近 14 集的音檔，這一集請閱讀下方逐字稿。</p>"
+        media_ld = {}
+
     ld_json = json.dumps(
         {
             "@context": "https://schema.org",
@@ -90,11 +104,7 @@ def _render_episode_page(
             "description": summary,
             "url": page_url,
             "inLanguage": "zh-TW",
-            "associatedMedia": {
-                "@type": "MediaObject",
-                "contentUrl": audio_url,
-                "encodingFormat": "audio/mpeg",
-            },
+            **media_ld,
             "partOfSeries": {
                 "@type": "PodcastSeries",
                 "name": PODCAST_TITLE,
@@ -214,7 +224,7 @@ def _render_episode_page(
 
     <section class="card">
       <div class="sec-tag">🎧 線上收聽本集（Peggy × Eric 雙人輕鬆對談）</div>
-      <audio controls preload="none" src="{html.escape(audio_url)}"></audio>
+      {audio_html}
       <div class="cta-row">
         <a class="chip" href="{html.escape(YOUTUBE_URL)}" target="_blank" rel="noopener">▶️ YouTube 影音版</a>
         <a class="chip" href="{html.escape(SPOTIFY_URL)}" target="_blank" rel="noopener">🎧 Spotify</a>
@@ -250,6 +260,7 @@ def build_seo_pages(site_dir: Path) -> int:
             meta = json.loads(mf.read_text(encoding="utf-8"))
             if meta.get("date") and meta.get("mp3_filename"):
                 meta["_slug"] = mf.name[:-len("_meta.json")]
+                meta["_has_audio"] = (site_dir / meta["mp3_filename"]).exists()
                 episodes.append(meta)
         except Exception:
             continue

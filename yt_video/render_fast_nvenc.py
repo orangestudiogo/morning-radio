@@ -639,7 +639,12 @@ def draw_stage(canvas, beat, *, lf, beat_dur, beat_prog, fps, fonts, img_cache,
         # over a hole the photo should fill.
         iname = beat.get("image")
         if iname in img_cache:
-            ph_w, ph_pad = 700, 36
+            # 2026-12-12: 700 -> 860. At 700x498 a 16:9 source lost a third
+            # of its width to the cover-crop; 860x498 is 1.73:1, so almost
+            # nothing is cropped and the picture also reads larger. The text
+            # column drops 872 -> 712 px, which still holds the longest
+            # bullet (20 chars) inside the 2-line limit.
+            ph_w, ph_pad = 860, 36
             ph_x = tx + tw - ph_pad - ph_w
             ph_y = sy + 168 + slide_y
             ph_h = (sh - 40) - 148 - ph_pad

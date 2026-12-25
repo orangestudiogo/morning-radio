@@ -302,7 +302,7 @@ def _parse_cn_number(token: str):
         w = _parse_cn_number(whole) if whole else 0.0
         if w is None or not frac or any(c not in _CN_DIGITS for c in frac):
             return None
-        return w + float("0." + "".join(str(_CN_DIGITS[c]) for c in frac))
+        return round(w + float("0." + "".join(str(_CN_DIGITS[c]) for c in frac)), len(frac))
     if not token or any(c not in _CN_DIGITS and c not in _CN_UNITS for c in token):
         return None
     # Year-style runs such as 二〇二六 are positional, not unit-based.
