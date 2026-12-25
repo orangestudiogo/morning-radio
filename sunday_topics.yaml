@@ -1,0 +1,38 @@
+# 《早安咖啡聊世界｜週日深度聊》長青專題題庫
+# 使用方式：
+# - 想插隊某個主題，直接新增到 queued 清單最上面即可（status: queued）
+# - 想附獨家參考文章或重點，可選填 notes / reference_urls
+# - 已製作完成的主題會標記 status: done，不會重複製作
+
+topics:
+  - id: cybercab-economics
+    date: "2026-12-27"
+    status: done
+    title: "特斯拉Cybercab無人計程車真的能賺錢嗎？"
+    angle: "拆解29,990美元成本帳本、Unboxed開箱式造車、正面對決Waymo與Uber的獲利公式，以及法規、保險與清潔三大現實硬傷"
+    youtube_video_id: "dgIaMxlBCi0"
+
+  - id: tsmc-2nm-cowos-moat
+    status: queued
+    title: "台積電2奈米與CoWoS為何讓三星、Intel追不上？"
+    angle: "從良率曲線、先進封裝瓶頸、客戶信任護城河與美國日本設廠成本，白話拆解台灣半導體不可取代的真正原因"
+
+  - id: openai-vs-anthropic
+    status: queued
+    title: "AI雙雄世紀對決：OpenAI vs Anthropic誰會活到最後？"
+    angle: "對比兩家巨頭的營收成長、算力燒錢速度、企業客戶市佔與商業模式，看懂生成式AI的最終贏家邏輯"
+
+  - id: spacex-starship-starlink
+    status: queued
+    title: "SpaceX星艦與星鏈：太空經濟真的能變成印鈔機嗎？"
+    angle: "拆解火箭完全重複使用的發射成本革命、低軌衛星訂閱現金流，以及對全球電信與台灣網通供應鏈的長遠影響"
+
+  - id: boj-yen-carry-trade
+    status: queued
+    title: "日本央行一升息，為什麼全球股市就跟著地震？"
+    angle: "用生活化比喻一次講透「日圓套利交易」運作原理、日本三十年通縮終結，以及對旅日換匯與美股台股的連鎖反應"
+
+  - id: seven-eleven-global-empire
+    status: queued
+    title: "超商帝國怎麼賺錢？拆解7-Eleven全球翻身戰"
+    angle: "從日本總部鮮食毛利結構、北美門市整頓、單店坪效管理到供應鏈物流，看懂便利商店背後的超級印鈔機"

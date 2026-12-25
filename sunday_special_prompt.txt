@@ -1,0 +1,18 @@
+執行《早安咖啡聊世界｜週日深度聊》純長青專題產出流程（與週日 05:00 新聞早報獨立分開，不覆蓋每日早報）：
+
+1. 讀取 `personas.md` 與 `sunday_topics.yaml`，挑選 `status: queued` 清單中最上方的一題（若皆為 `done`，則依本週最高熱度且「6 個月後仍具搜尋價值」的科技／財經／商業帝國題材自選一題）。
+2. **多輪真實查證（`search_web`）**：
+   - 查證該主題最新公開財報、官方數據、主要競爭對手真實數字、華爾街多空兩派論點與台灣產業視角。
+   - **嚴格禁止**任何虛構數字或未查證的估計值。
+3. **撰寫 4 幕純長青深度對談腳本（約 4,000～5,200 字，成品約 13～18 分鐘）**：
+   - 檔名使用 `output/{YYYY-MM-DD}-special_agent_script.json` 與 `.md`。
+   - **零時效性鐵則**：絕不提「今天幾月幾號」「昨天」「這週」「下週」「年底」，確保半年後點進來聽依然毫不過時。
+   - 四幕結構：第 1 幕反直覺破題 → 第 2 幕翻開商業帳本（必含具體數字對照） → 第 3 幕正面對決對手＋反方三大現實硬傷 → 第 4 幕台灣產業視角與 3 個長青觀察指標＋自然訂閱／咖啡支持收尾。
+4. **獨立審稿關卡（必做）**：派獨立審稿 subagent 檢查過時用語、單位錯誤、TTS 破音字／英文詞與多空平衡，全數修完再進語音合成。
+5. **語音合成與發佈**：執行 `run_win_couple_episode.py --reuse-script output/{YYYY-MM-DD}-special_agent_script.json --out output/{YYYY-MM-DD}-special_eric_peggy_final.mp3 --publish`。
+6. **1080p 圖解影片（含官方靜音 B-roll 短片＋動態長條圖＋無日期縮圖）**：
+   - 撰寫 `output/{YYYY-MM-DD}-special_yt_beats.json`：
+     - 至少安排 **1 張 `bar_chart` 視覺比較長條圖**（成本／市佔／營收對比一眼看懂）。
+     - 具體產品或工廠畫面優先從品牌官方 YouTube 頻道擷取 8～10 秒**靜音**短片作為 `video_clip`（搭配 `image_mode: "custom"` 與 `image_credit: "<品牌名>"`），或使用 Wikimedia Commons／官方實照；嚴禁使用通訊社／電視台素材與背景音樂。
+   - 影片左上角自動為無日期「週日深度聊」，YouTube 標題與極簡大字縮圖皆**不放日期**。
+   - 預設排程於週日早上 **09:00** 公開（或依使用者指定先傳 `private` 預覽），完成後將 `sunday_topics.yaml` 該題標記為 `status: done`。
