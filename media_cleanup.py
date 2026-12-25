@@ -11,7 +11,7 @@ LOCAL_KEEP_DAYS = 3
 # Only the daily pipeline's own file names; previews, English trials and voice samples never match.
 _DAILY_OUTPUT = re.compile(
     r"^(\d{4}-\d{2}-\d{2})(?:[-_]special(?:_\d+)?)?_"
-    r"(?:eric_peggy_final\.mp3|youtube_nvenc_24fps\.mp4|youtube_short\.mp4)$"
+    r"(?:eric_peggy_final\.mp3|youtube_nvenc_24fps\.mp4|youtube_short\.mp4|bonus_short\.mp4)$"
 )
 _DAILY_MIX = re.compile(r"^full_mix_(\d{4})(\d{2})(\d{2})(?:special)?\.m4a$")
 _DIGEST_WORK = re.compile(r"^_work_digest_(\d{4}-\d{2}-\d{2})$")

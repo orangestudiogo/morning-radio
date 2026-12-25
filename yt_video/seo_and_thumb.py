@@ -504,133 +504,112 @@ def build_thumbnail_v4(
             skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear),
         )
 
-    # 2. Asymmetric horizontal gradient: dark readable left -> vivid bright right
+    # 2. Asymmetric horizontal gradient: dark readable left -> bright vivid right 45%
     grad_h = skia.GradientShader.MakeLinear(
         points=[(0.0, 0.0), (W, 0.0)],
         colors=[
-            skia.Color(6, 11, 24, 245),
-            skia.Color(8, 14, 30, 228),
-            skia.Color(10, 17, 36, 155),
-            skia.Color(10, 17, 36, 38),
+            skia.Color(6, 11, 24, 244),
+            skia.Color(8, 14, 30, 218),
+            skia.Color(10, 17, 36, 118),
+            skia.Color(10, 17, 36, 18),
         ],
-        positions=[0.0, 0.44, 0.68, 1.0],
+        positions=[0.0, 0.37, 0.60, 1.0],
     )
     canvas.drawRect(skia.Rect.MakeWH(W, H), skia.Paint(Shader=grad_h))
 
-    # Subtle bottom scrim for secondary news strip (keeps top-right bright)
-    grad_b = skia.GradientShader.MakeLinear(
-        points=[(0.0, H - 170.0), (0.0, float(H))],
-        colors=[skia.Color(6, 11, 24, 0), skia.Color(6, 11, 24, 215)],
-    )
-    canvas.drawRect(skia.Rect.MakeXYWH(0, H - 170, W, 170), skia.Paint(Shader=grad_b))
-
     # Left vertical accent bar (editorial news signature)
     accent_bar_color = skia.Color(250, 204, 21)  # vivid gold
-    canvas.drawRect(skia.Rect.MakeXYWH(0, 0, 16, H), skia.Paint(Color=accent_bar_color))
+    canvas.drawRect(skia.Rect.MakeXYWH(0, 0, 18, H), skia.Paint(Color=accent_bar_color))
 
     tf = load_cjk_typeface()
-    f_brand = skia.Font(tf, 28)
-    f_kicker = skia.Font(tf, 40)
-    f_stat_val = skia.Font(tf, 54)
-    f_stat_lbl = skia.Font(tf, 28)
-    f_sec = skia.Font(tf, 30)
+    f_brand = skia.Font(tf, 24)
+    f_stat_val = skia.Font(tf, 66)
+    f_stat_lbl = skia.Font(tf, 30)
+    f_sec = skia.Font(tf, 34)
 
-    # 3. Top-left compact brand & date pill
+    # 3. Top-left compact brand & date pill (minimal footprint so headline & photo dominate)
     short_date = date_label.replace("2026.", "").replace("2025.", "").replace("2027.", "")
-    pill_text = f"{BRAND_NAME}  •  {short_date}"
+    pill_text = f"{BRAND_NAME} • {short_date}"
     tw_pill = f_brand.measureText(pill_text)
-    pill_w = tw_pill + 62
-    pill_rect = skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(52, 42, pill_w, 54), 12, 12)
-    canvas.drawRRect(pill_rect, skia.Paint(Color=skia.Color(15, 23, 42, 220), AntiAlias=True))
+    pill_w = tw_pill + 54
+    pill_rect = skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(52, 36, pill_w, 46), 11, 11)
+    canvas.drawRRect(pill_rect, skia.Paint(Color=skia.Color(15, 23, 42, 215), AntiAlias=True))
     canvas.drawRRect(
         pill_rect,
-        skia.Paint(Color=skia.Color(250, 204, 21, 220), AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=2.5),
+        skia.Paint(Color=skia.Color(250, 204, 21, 215), AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=2.2),
     )
-    # Red live dot (drawn geometrically - zero tofu risk)
-    canvas.drawCircle(78, 69, 7.5, skia.Paint(Color=skia.Color(239, 68, 68), AntiAlias=True))
-    canvas.drawString(pill_text, 98, 79, f_brand, skia.Paint(Color=skia.Color(248, 250, 252), AntiAlias=True))
+    canvas.drawCircle(74, 59, 6.5, skia.Paint(Color=skia.Color(239, 68, 68), AntiAlias=True))
+    canvas.drawString(pill_text, 92, 68, f_brand, skia.Paint(Color=skia.Color(248, 250, 252), AntiAlias=True))
 
-    # 4. Kicker (context subtitle)
-    kicker = hero.get("kicker") or "今日頭條焦點"
-    _draw_stroked_text(
-        canvas,
-        kicker,
-        54,
-        168,
-        f_kicker,
-        fill_color=skia.Color(56, 189, 248),
-        stroke_w=6.0,
-    )
-
-    # 5. Giant 2-tone headline (white line 1, vivid yellow line 2)
+    # 4. GIANT minimalist 2-tone headline (white line 1, vivid yellow line 2; legible at 160px phone width)
     line1 = hero.get("line1", "")
     line2 = hero.get("line2", "")
     max_len = max(len(line1), len(line2), 1)
-    hl_size = 104 if max_len <= 7 else (92 if max_len <= 9 else 80)
+    hl_size = 124 if max_len <= 6 else (112 if max_len <= 7 else (98 if max_len <= 9 else 86))
     f_hl = skia.Font(tf, hl_size)
-    # Ensure width fits within left 840px cleanly
-    while max(f_hl.measureText(line1), f_hl.measureText(line2)) > 840 and hl_size > 62:
+    while max(f_hl.measureText(line1), f_hl.measureText(line2)) > 820 and hl_size > 68:
         hl_size -= 4
         f_hl = skia.Font(tf, hl_size)
 
-    y1 = 278
-    _draw_stroked_text(canvas, line1, 52, y1, f_hl, fill_color=skia.Color(255, 255, 255), stroke_w=12.0)
-    y_after_hl = y1 + 32
+    y1 = 236 if line2 else 310
+    _draw_stroked_text(canvas, line1, 52, y1, f_hl, fill_color=skia.Color(255, 255, 255), stroke_w=14.0)
+    y_after_hl = y1 + 36
     if line2:
-        y2 = y1 + int(hl_size * 1.14)
-        _draw_stroked_text(canvas, line2, 52, y2, f_hl, fill_color=skia.Color(253, 224, 71), stroke_w=12.0)
-        y_after_hl = y2 + 34
+        y2 = y1 + int(hl_size * 1.18)
+        _draw_stroked_text(canvas, line2, 52, y2, f_hl, fill_color=skia.Color(253, 224, 71), stroke_w=14.0)
+        y_after_hl = y2 + 40
 
-    # 6. Single punchy stat callout badge (if available)
+    # 5. ONE bold contrast punch (giant red/green/gold stat callout OR single secondary hook; zero clutter!)
     stat_val = (hero.get("stat_value") or "").strip()
     stat_lbl = (hero.get("stat_label") or "").strip()
     if stat_val:
         is_neg = stat_val.startswith("-") or stat_val.startswith("−")
-        badge_bg = skia.Color(220, 38, 38, 240) if is_neg else skia.Color(250, 204, 21, 245)
-        badge_fg = skia.Color(255, 255, 255) if is_neg else skia.Color(15, 23, 42)
+        is_pos = stat_val.startswith("+")
+        if is_neg:
+            badge_bg, badge_fg = skia.Color(220, 38, 38, 245), skia.Color(255, 255, 255)
+        elif is_pos:
+            badge_bg, badge_fg = skia.Color(22, 163, 74, 245), skia.Color(255, 255, 255)
+        else:
+            badge_bg, badge_fg = skia.Color(250, 204, 21, 248), skia.Color(15, 23, 42)
 
         vw = f_stat_val.measureText(stat_val)
-        box_w = vw + 48
-        box_h = 84
-        by = min(y_after_hl + 10, 485)
-        b_rrect = skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(52, by, box_w, box_h), 16, 16)
+        box_w = vw + 56
+        box_h = 98
+        by = min(max(y_after_hl + 18, 480), H - 142)
+        b_rrect = skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(52, by, box_w, box_h), 18, 18)
         canvas.drawRRect(b_rrect, skia.Paint(Color=badge_bg, AntiAlias=True))
-        canvas.drawString(stat_val, 76, by + 60, f_stat_val, skia.Paint(Color=badge_fg, AntiAlias=True))
+        canvas.drawString(stat_val, 80, by + 72, f_stat_val, skia.Paint(Color=badge_fg, AntiAlias=True))
 
-        # Concise caption beside stat badge (only if it doesn't repeat headline)
-        if stat_lbl and stat_lbl not in (line1 + line2) and len(stat_lbl) <= 16:
+        if stat_lbl and stat_lbl not in (line1 + line2) and len(stat_lbl) <= 12:
             lbl_x = 52 + box_w + 22
-            if lbl_x + f_stat_lbl.measureText(stat_lbl) < 920:
+            if lbl_x + f_stat_lbl.measureText(stat_lbl) < 910:
                 _draw_stroked_text(
                     canvas,
                     stat_lbl,
                     lbl_x,
-                    by + 53,
+                    by + 62,
                     f_stat_lbl,
-                    fill_color=skia.Color(241, 245, 249),
-                    stroke_w=5.0,
+                    fill_color=skia.Color(248, 250, 252),
+                    stroke_w=6.0,
                 )
-
-    # 7. Bottom-left secondary highlights bar (STRICTLY ends before X=940 to avoid YT duration overlay!)
-    sec_items = hero.get("secondary") or []
-    if sec_items:
-        sec_text = "  •  ".join(sec_items[:2])
-        while f_sec.measureText(sec_text) > 840 and len(sec_text) > 10:
-            sec_text = sec_text[:-1]
-        # Accent chevron bar
-        canvas.drawRRect(
-            skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(52, H - 72, 8, 34), 4, 4),
-            skia.Paint(Color=skia.Color(56, 189, 248), AntiAlias=True),
-        )
-        _draw_stroked_text(
-            canvas,
-            sec_text,
-            74,
-            H - 44,
-            f_sec,
-            fill_color=skia.Color(226, 232, 240),
-            stroke_w=5.0,
-        )
+    else:
+        sec_items = hero.get("secondary") or []
+        if sec_items:
+            sec_text = sec_items[0][:14]
+            by = min(max(y_after_hl + 22, 520), H - 100)
+            canvas.drawRRect(
+                skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(52, by - 30, 10, 40), 5, 5),
+                skia.Paint(Color=skia.Color(56, 189, 248), AntiAlias=True),
+            )
+            _draw_stroked_text(
+                canvas,
+                sec_text,
+                78,
+                by + 2,
+                f_sec,
+                fill_color=skia.Color(241, 245, 249),
+                stroke_w=6.0,
+            )
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     surface.makeImageSnapshot().save(str(out_path), skia.kPNG)

@@ -412,6 +412,9 @@ def main():
     parser.add_argument("--with-shorts", action="store_true", help="Also generate (and upload if not --skip-upload) daily 9:16 YouTube Shorts")
     parser.add_argument("--shorts-mode", default="digest", choices=["clip", "digest"], help="Shorts strategy: digest (high-retention 32-38s ad-free Top-3 digest) or clip (single-topic highlight)")
     parser.add_argument("--shorts-publish-hour", type=int, default=-1, help="Optional UTC+8 hour to schedule Shorts publish when --privacy public (-1 = publish immediately with main episode; e.g. 12 = noon)")
+    parser.add_argument("--no-bonus-short", action="store_true", help="Disable automatic 12:15 PM 2nd lifestyle/consumer bonus Short")
+    parser.add_argument("--bonus-publish-hour", type=int, default=12, help="UTC+8 hour for daily 2nd lifestyle Short (default 12)")
+    parser.add_argument("--bonus-publish-minute", type=int, default=15, help="UTC+8 minute for daily 2nd lifestyle Short (default 15)")
     parser.add_argument("--concurrency", type=int, default=8)
     args = parser.parse_args()
 
@@ -524,6 +527,50 @@ def main():
             print(f"[daily-yt] Generating high-reach single-topic 24fps 9:16 YouTube Shorts{sched_note}...", flush=True)
 
         subprocess.run(shorts_cmd, cwd=str(REPO_DIR), check=True)
+
+        # 2nd daily Short (12:15 PM lunch-break mass-appeal lifestyle/Asia story, non-fatal)
+        if not args.no_bonus_short and args.shorts_mode == "digest":
+            try:
+                excl_chapters = []
+                morning_meta_path = OUT_DIR / f"{date_str}_youtube_short_meta.json"
+                if morning_meta_path.exists():
+                    m_meta = json.loads(morning_meta_path.read_text(encoding="utf-8"))
+                    excl_chapters = m_meta.get("stories") or []
+
+                bonus_pub_iso = ""
+                if not args.skip_upload and args.privacy == "public" and 0 <= args.bonus_publish_hour <= 23:
+                    tw_tz = datetime.timezone(datetime.timedelta(hours=8))
+                    now_tw = datetime.datetime.now(tw_tz)
+                    bonus_dt = now_tw.replace(hour=args.bonus_publish_hour, minute=args.bonus_publish_minute, second=0, microsecond=0)
+                    if bonus_dt > now_tw + datetime.timedelta(minutes=10):
+                        bonus_pub_iso = bonus_dt.isoformat()
+
+                bonus_cmd = [
+                    sys.executable, str(YT_DIR / "build_daily_shorts.py"),
+                    "--storyboard", str(SRC_DIR / "storyboard_v3.json"),
+                    "--script", str(script_path),
+                    "--public-dir", str(PUB_DIR),
+                    "--date", date_str,
+                    "--out-dir", str(OUT_DIR),
+                    "--prefer-lifestyle",
+                    "--suffix", "_bonus",
+                    "--out-name", f"{date_str}_bonus_short.mp4",
+                    "--min-sec", "22",
+                    "--target-sec", "29",
+                    "--max-sec", "36",
+                    "--fps", "24",
+                ]
+                if excl_chapters:
+                    bonus_cmd.extend(["--exclude-chapters", ",".join(excl_chapters)])
+                if not args.skip_upload:
+                    bonus_cmd.extend(["--upload", "--privacy", args.privacy])
+                    if bonus_pub_iso:
+                        bonus_cmd.extend(["--publish-at", bonus_pub_iso])
+                b_note = f"scheduled for {bonus_pub_iso}" if bonus_pub_iso else args.privacy
+                print(f"[daily-yt] Generating 2nd daily lifestyle/Asia bonus Short ({b_note})...", flush=True)
+                subprocess.run(bonus_cmd, cwd=str(REPO_DIR), check=True)
+            except Exception as e:
+                print(f"[daily-yt] ⚠️ 12:15 PM bonus Short skipped (non-fatal): {e}", flush=True)
 
         # Optional free auto-publish to Facebook Reels, Instagram Reels, and Threads when configured in .env
         if not args.skip_upload and args.privacy == "public":

@@ -412,6 +412,8 @@ def pick_short_clip(
     min_sec: float = 28.0,
     target_sec: float = 38.0,
     max_sec: float = 45.0,
+    prefer_lifestyle: bool = False,
+    exclude_chapters: Optional[List[str]] = None,
 ) -> Dict:
     """Select the highest-retention single-topic Short clip (28-45s) aligned to speaker turns."""
     # Tier 1: Agent-authored short_plan.json (explicit start_turn/end_turn + punchy title/lines)
@@ -459,6 +461,38 @@ def pick_short_clip(
         matched = [sg for sg in ranked if chapter_query in sg["chapter"] or chapter_query in sg["headline"]]
         if matched:
             candidate_chapters = matched
+    elif prefer_lifestyle:
+        excl = [e.strip() for e in (exclude_chapters or []) if e.strip()]
+        total_g = max(len(ranked), 1)
+        _LIFESTYLE_BOOST = (
+            "日本", "韓國", "南韓", "台灣", "新加坡", "肯德基", "KFC", "星巴克", "小七", "7-Eleven",
+            "豐田", "日產", "本田", "任天堂", "寶可夢", "豪宅", "離婚", "旅遊", "電影", "遊戲",
+            "消費", "機器人", "眼鏡", "聖誕", "草莓", "蛋糕", "咖啡", "超商", "航空", "機上",
+        )
+        _WALLST_PENALTY = ("美股", "道瓊", "標普", "那斯達克", "費半", "聯準會", "PCE", "CPI", "美債", "降息", "升息")
+        scored_life = []
+        for sg in ranked:
+            ch_txt = sg.get("chapter", "") + " " + sg.get("headline", "")
+            if any(k in ch_txt for k in ("開場", "早安", "明天見", "收尾", "祝福", "充電")):
+                continue
+            if _is_sensitive_text(ch_txt):
+                continue
+            lscore = 0
+            if sg.get("idx", 0) >= total_g // 2:
+                lscore += 45  # Strongly prefer back-half Asia / lifestyle / consumer stories
+            if any(k in ch_txt for k in _LIFESTYLE_BOOST):
+                lscore += 40
+            if any(k in ch_txt for k in _WALLST_PENALTY):
+                lscore -= 45
+            if any(ex in ch_txt or ch_txt in ex for ex in excl):
+                lscore -= 60  # Avoid duplicating morning Top-3 Digest headlines
+            if sg.get("image") and sg.get("image") != "brand_coffee.jpg":
+                lscore += 18
+            scored_life.append((lscore, sg))
+        scored_life.sort(key=lambda x: -x[0])
+        if scored_life:
+            # Keep top 4 lifestyle candidates so Hook window scorer picks the punchiest 22-36s clip among them
+            candidate_chapters = [sg for _, sg in scored_life[:4]]
 
     best_window = None
     best_score = -1e9
@@ -1072,7 +1106,7 @@ def render_shorts_video(
     static_bg_snap = bg_surf.makeImageSnapshot()
 
     hook_sec = 2.2
-    cta_start = max(hook_sec + 2.0, dur - 4.5)
+    cta_start = max(hook_sec + 2.0, dur - 5.2)
 
     # Cache static stage+background composite after beat intro finishes (massive speedup for stat/vs/takeaway cards!)
     cached_static_key: Optional[Tuple[int, int]] = None
@@ -1140,27 +1174,27 @@ def render_shorts_video(
                 else:
                     cached_static_key = None
 
-            # Minimalist tail CTA fades in ONLY during the final 4.5s (zero spoken ad, zero opening clutter)
+            # High-contrast bottom-left CTA callout during final 5.2s (points straight to YouTube Related Video)
             if t >= cta_start:
-                cta_alpha = int(255 * min(1.0, (t - cta_start) / 0.45))
+                cta_alpha = int(255 * min(1.0, (t - cta_start) / 0.35))
                 draw_rrect(
-                    canvas, 54, 1516, 780, 62, 16,
-                    fill=skia.Color(15, 23, 42, int(225 * cta_alpha / 255)),
-                    stroke=skia.Color(56, 189, 248, int(190 * cta_alpha / 255)),
-                    stroke_w=2.0,
+                    canvas, 54, 1516, 824, 68, 18,
+                    fill=skia.Color(15, 23, 42, int(242 * cta_alpha / 255)),
+                    stroke=skia.Color(250, 204, 21, int(235 * cta_alpha / 255)),
+                    stroke_w=3.0,
                 )
-                tri = skia.Path()
-                tri.moveTo(82, 1534)
-                tri.lineTo(82, 1560)
-                tri.lineTo(103, 1547)
-                tri.close()
-                canvas.drawPath(tri, skia.Paint(Color=skia.Color(250, 204, 21, cta_alpha), AntiAlias=True))
+                arrow = skia.Path()
+                arrow.moveTo(82, 1534)
+                arrow.lineTo(106, 1534)
+                arrow.lineTo(94, 1564)
+                arrow.close()
+                canvas.drawPath(arrow, skia.Paint(Color=skia.Color(250, 204, 21, cta_alpha), AntiAlias=True))
                 canvas.drawString(
-                    "完整 25 分鐘早報 • 點左下角頻道頭像",
-                    120,
-                    1557,
+                    "完整 25 分鐘解析 • 點左下角「相關影片」或頭像",
+                    122,
+                    1560,
                     f_cta,
-                    skia.Paint(Color=skia.Color(241, 245, 249, cta_alpha), AntiAlias=True),
+                    skia.Paint(Color=skia.Color(254, 249, 195, cta_alpha), AntiAlias=True),
                 )
 
             # Progress bar (hidden during minimalist 0-2.2s hook)
@@ -1337,11 +1371,17 @@ def main():
     parser.add_argument("--out-dir", required=True, help="Output directory")
     parser.add_argument("--short-plan", default="", help="Optional agent-authored YYYY-MM-DD_short_plan.json")
     parser.add_argument("--chapter", default="", help="Optional substring to force a specific chapter")
+    parser.add_argument("--prefer-lifestyle", action="store_true", help="Prefer back-half Asia/lifestyle/consumer story for 12:15 PM bonus Short")
+    parser.add_argument("--exclude-chapters", default="", help="Comma-separated chapter titles to deprioritize (e.g., morning digest chapters)")
+    parser.add_argument("--min-sec", type=float, default=28.0)
+    parser.add_argument("--target-sec", type=float, default=38.0)
+    parser.add_argument("--max-sec", type=float, default=45.0)
+    parser.add_argument("--suffix", default="", help="Optional filename suffix like _bonus so morning short files are not overwritten")
     parser.add_argument("--out-name", default="", help="Optional custom output MP4 filename")
     parser.add_argument("--fps", type=int, default=24, help="Output FPS (default 24 for smooth mobile playback)")
     parser.add_argument("--upload", action="store_true", help="Upload Shorts to YouTube")
     parser.add_argument("--privacy", default="public", choices=["private", "unlisted", "public"])
-    parser.add_argument("--publish-at", default="", help="Optional ISO-8601 scheduled publish timestamp (e.g. 2026-12-23T12:00:00+08:00)")
+    parser.add_argument("--publish-at", default="", help="Optional ISO-8601 scheduled publish timestamp (e.g. 2026-12-23T12:15:00+08:00)")
     args = parser.parse_args()
 
     sb = json.loads(Path(args.storyboard).read_text(encoding="utf-8"))
@@ -1359,6 +1399,7 @@ def main():
     if args.short_plan and Path(args.short_plan).exists():
         short_plan = json.loads(Path(args.short_plan).read_text(encoding="utf-8"))
 
+    excl_list = [x.strip() for x in args.exclude_chapters.split(",") if x.strip()]
     clip = pick_short_clip(
         sb["beats"],
         sb["captions"],
@@ -1367,6 +1408,11 @@ def main():
         turns=turns,
         short_plan=short_plan,
         chapter_query=args.chapter,
+        min_sec=args.min_sec,
+        target_sec=args.target_sec,
+        max_sec=args.max_sec,
+        prefer_lifestyle=args.prefer_lifestyle,
+        exclude_chapters=excl_list,
     )
     print(
         f"[shorts] Selected chapter: {clip['chapter']} "
@@ -1377,26 +1423,38 @@ def main():
 
     global FPS
     FPS = args.fps
-    out_mp4 = out_dir / (args.out_name or f"{args.date}_youtube_short.mp4")
+    sfx = args.suffix.strip()
+    out_mp4 = out_dir / (args.out_name or f"{args.date}{sfx}_youtube_short.mp4")
     render_shorts_video(clip, sb.get("dateLabel", args.date), audio_src, pub_dir, out_mp4)
 
     meta, threads_post, reels_caption = build_shorts_metadata_and_threads(args.date, clip, script_data, sb["beats"])
     if args.publish_at.strip():
         meta["publish_at"] = args.publish_at.strip()
-    desc_path = out_dir / f"{args.date}_youtube_short_desc.txt"
-    meta_path = out_dir / f"{args.date}_youtube_short_meta.json"
-    threads_path = out_dir / f"{args.date}_threads_post.txt"
-    reels_path = out_dir / f"{args.date}_reels_caption.txt"
+    desc_path = out_dir / f"{args.date}{sfx}_youtube_short_desc.txt"
+    meta_path = out_dir / f"{args.date}{sfx}_youtube_short_meta.json"
+    comment_path = out_dir / f"{args.date}{sfx}_youtube_short_comment.txt"
+
+    short_comment = (
+        "☕ 想聽今天完整 25 分鐘詳細解析？\n"
+        "👉 直接點影片左下角「相關影片」一鍵跳轉，或點頻道頭像 @OrangeStudiogo 進入主頁收看！\n"
+        "（YouTube Shorts 留言區不支援點擊網址，文字逐字稿與 Spotify / Apple / KKBOX 連結都在頻道頭像簡介裡👇）\n\n"
+        f"💬 今天聊到的「{clip['chapter']}」，你怎麼看？留言區一起聊！"
+    )
 
     desc_path.write_text(meta["description"], encoding="utf-8")
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
-    threads_path.write_text(threads_post, encoding="utf-8")
-    reels_path.write_text(reels_caption, encoding="utf-8")
+    comment_path.write_text(short_comment, encoding="utf-8")
+
+    if not sfx:
+        threads_path = out_dir / f"{args.date}_threads_post.txt"
+        reels_path = out_dir / f"{args.date}_reels_caption.txt"
+        threads_path.write_text(threads_post, encoding="utf-8")
+        reels_path.write_text(reels_caption, encoding="utf-8")
+        print(f"[shorts] Threads : {threads_path}", flush=True)
+        print(f"[shorts] Reels   : {reels_path}", flush=True)
 
     print(f"[shorts] Title   : {meta['title']}", flush=True)
     print(f"[shorts] MP4     : {out_mp4}", flush=True)
-    print(f"[shorts] Threads : {threads_path}", flush=True)
-    print(f"[shorts] Reels   : {reels_path}", flush=True)
 
     if args.upload:
         up_cmd = [
@@ -1405,6 +1463,7 @@ def main():
             "--title", meta["title"],
             "--description-file", str(desc_path),
             "--tags", ",".join(meta["tags"]),
+            "--comment-file", str(comment_path),
             "--no-playlist",
             "--privacy", args.privacy,
         ]
