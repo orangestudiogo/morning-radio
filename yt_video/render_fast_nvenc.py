@@ -753,9 +753,9 @@ def main():
                 )
                 fbytes = vw * vh * 4
                 n_vf = len(raw) // fbytes
-                vinfo = skia.ImageInfo.Make(vw, vh, skia.ColorType.kRGBA_8888_ColorType, skia.AlphaType.kUnpremul_AlphaType)
+                arr = np.frombuffer(raw[: n_vf * fbytes], dtype=np.uint8).reshape(n_vf, vh, vw, 4)
                 img_cache[vkey] = [
-                    skia.Image.frombytes(raw[k * fbytes : (k + 1) * fbytes], vinfo, vw * 4)
+                    skia.Image.fromarray(arr[k].copy(), colorType=skia.kRGBA_8888_ColorType)
                     for k in range(n_vf)
                 ]
                 print(f"[skia-nvenc] Loaded muted B-roll clip {vname}: {n_vf} frames @ {fps}fps", flush=True)
