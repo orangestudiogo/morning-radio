@@ -562,7 +562,7 @@ def build_thumbnail_v4(
     # 5. ONE bold contrast punch (giant red/green/gold stat callout OR single secondary hook; zero clutter!)
     stat_val = (hero.get("stat_value") or "").strip()
     stat_lbl = (hero.get("stat_label") or "").strip()
-    if stat_val:
+    if stat_val and stat_val not in (line1 + line2):
         is_neg = stat_val.startswith("-") or stat_val.startswith("−")
         is_pos = stat_val.startswith("+")
         if is_neg:
