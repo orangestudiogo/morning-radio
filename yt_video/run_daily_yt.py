@@ -317,7 +317,7 @@ def mix_audio_and_build_storyboard(date_str: str, script_path: Path, work_dir: P
     date_base = date_str[:10]
     is_special = len(date_str) > 10
     dt = datetime.date.fromisoformat(date_base)
-    date_label = f"{date_base.replace('-', '.')} ({WEEKDAYS_ZH[dt.weekday()]})" + (" 特別報導" if is_special else "")
+    date_label = "週日深度聊" if is_special else f"{date_base.replace('-', '.')} ({WEEKDAYS_ZH[dt.weekday()]})"
     total_frames = int(math.ceil(total_dur * FPS))
 
     sb_v3 = {
