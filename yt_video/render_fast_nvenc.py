@@ -606,8 +606,13 @@ def draw_stage(canvas, beat, *, lf, beat_dur, beat_prog, fps, fonts, img_cache,
 
     elif btype == "hero_photo":
         draw_rrect(canvas, sx, sy, sw, sh, 34, fill_color=skia.Color(2, 6, 23), stroke_color=accent, stroke_w=5)
+        vname = beat.get("video_clip")
+        vframes = img_cache.get(f"__vid__{vname}") if vname else None
         iname = beat.get("image")
-        if iname in img_cache:
+        if vframes:
+            draw_cover_image(canvas, vframes[lf % len(vframes)], sx + 4, sy + 4, sw - 8, sh - 8, 30, scale=1.0, pan_x=0.0)
+            draw_photo_credit(canvas, fonts[28], beat.get("image_credit_text"), sx + sw - 4, sy + sh - 214)
+        elif iname in img_cache:
             draw_cover_image(canvas, img_cache[iname], sx + 4, sy + 4, sw - 8, sh - 8, 30,
                              scale=1.0 + 0.07 * beat_prog, pan_x=-14 + 28 * beat_prog)
             draw_photo_credit(canvas, fonts[28], beat.get("image_credit_text"), sx + sw - 4, sy + sh - 214)
