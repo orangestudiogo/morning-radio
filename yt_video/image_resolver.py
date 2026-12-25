@@ -278,8 +278,18 @@ def resolve_beat_images(date_str: str, beats: list) -> list:
             # licensed photo). That is the opposite of a stock photo standing
             # in for a story, so the guard above does not apply -- but the file
             # must really be there, or we generate rather than show nothing.
+            vclip = (b.get("video_clip") or "").strip()
+            if vclip and (PUB_DIR / vclip).exists():
+                credit = (b.get("image_credit") or "").strip()
+                if credit:
+                    b["image_credit_text"] = f"來源：{credit}"
+                audit.append({"beat": idx, "mode": "video_clip", "prompt": "", "caption": _beat_label(b)})
+                continue
             img = (b.get("image") or "").strip()
             if img and (PUB_DIR / img).exists() and (img == BRAND_IMAGE or mode == "custom"):
+                credit = (b.get("image_credit") or "").strip()
+                if credit and mode == "custom":
+                    b["image_credit_text"] = f"來源：{credit}"
                 audit.append({"beat": idx,
                               "mode": "brand" if img == BRAND_IMAGE else "custom",
                               "prompt": "", "caption": _beat_label(b)})

@@ -637,8 +637,10 @@ def draw_stage(canvas, beat, *, lf, beat_dur, beat_prog, fps, fonts, img_cache,
         # generated photos never reached the screen. The empty half of the
         # card was what looked hollow -- a background animation was papering
         # over a hole the photo should fill.
+        vname = beat.get("video_clip")
+        vframes = img_cache.get(f"__vid__{vname}") if vname else None
         iname = beat.get("image")
-        if iname in img_cache:
+        if vframes or (iname in img_cache):
             # 2026-12-12: 700 -> 860. At 700x498 a 16:9 source lost a third
             # of its width to the cover-crop; 860x498 is 1.73:1, so almost
             # nothing is cropped and the picture also reads larger. The text
@@ -648,8 +650,12 @@ def draw_stage(canvas, beat, *, lf, beat_dur, beat_prog, fps, fonts, img_cache,
             ph_x = tx + tw - ph_pad - ph_w
             ph_y = sy + 168 + slide_y
             ph_h = (sh - 40) - 148 - ph_pad
-            draw_cover_image(canvas, img_cache[iname], ph_x, ph_y, ph_w, ph_h, 20,
-                             scale=1.0 + 0.06 * beat_prog, pan_x=-10 + 20 * beat_prog)
+            if vframes:
+                cur_vimg = vframes[lf % len(vframes)]
+                draw_cover_image(canvas, cur_vimg, ph_x, ph_y, ph_w, ph_h, 20, scale=1.0, pan_x=0.0)
+            else:
+                draw_cover_image(canvas, img_cache[iname], ph_x, ph_y, ph_w, ph_h, 20,
+                                 scale=1.0 + 0.06 * beat_prog, pan_x=-10 + 20 * beat_prog)
             draw_photo_credit(canvas, fonts[28], beat.get("image_credit_text"),
                               ph_x + ph_w, ph_y + ph_h)
             col_w = ph_x - (tx + 52) - 40
@@ -724,7 +730,7 @@ def main():
     tf = load_typeface()
     fonts = {sz: skia.Font(tf, sz) for sz in [28, 32, 34, 36, 38, 40, 42, 44, 48, 52, 54, 56, 58, 60, 64, 76, 82, 108, 138]}
 
-    # Preload all referenced images into RAM once (zero disk I/O during render!)
+    # Preload all referenced images & optional muted B-roll video clips into RAM once
     img_cache = {}
     for b in beats:
         iname = b.get("image")
@@ -732,6 +738,27 @@ def main():
             p = PUB_DIR / iname
             if p.exists():
                 img_cache[iname] = skia.Image.open(str(p))
+        vname = b.get("video_clip")
+        vkey = f"__vid__{vname}" if vname else ""
+        if vname and vkey not in img_cache:
+            vp = PUB_DIR / vname
+            if vp.exists():
+                vw, vh = 960, 540
+                raw = subprocess.check_output(
+                    [
+                        "ffmpeg", "-v", "error", "-t", "12", "-i", str(vp),
+                        "-an", "-vf", f"fps={fps},scale={vw}:{vh}:force_original_aspect_ratio=increase,crop={vw}:{vh}",
+                        "-f", "rawvideo", "-pix_fmt", "rgba", "-",
+                    ],
+                )
+                fbytes = vw * vh * 4
+                n_vf = len(raw) // fbytes
+                vinfo = skia.ImageInfo.Make(vw, vh, skia.ColorType.kRGBA_8888_ColorType, skia.AlphaType.kUnpremul_AlphaType)
+                img_cache[vkey] = [
+                    skia.Image.frombytes(raw[k * fbytes : (k + 1) * fbytes], vinfo, vw * 4)
+                    for k in range(n_vf)
+                ]
+                print(f"[skia-nvenc] Loaded muted B-roll clip {vname}: {n_vf} frames @ {fps}fps", flush=True)
 
     out_mp4 = Path(args.out_mp4).resolve()
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
