@@ -25,12 +25,22 @@
     </itunes:category>
     <atom:link href="https://orangestudiogo.github.io/morning-radio/feed.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>[2027-01-02] 台積電2奈米與CoWoS為何讓三星、英特爾追不上？拆解3萬美元晶圓帳本、良率護城河與三大現實考驗</title>
+      <title>[2027-01-03-special] 【週日深度聊】台積電2奈米與CoWoS為何讓三星、英特爾追不上？拆解3萬美元晶圓帳本、良率護城河與三大現實考驗</title>
       <description>【週日深度聊】同樣向荷蘭艾司摩爾買最頂尖的極紫外光微影機，各國政府還狂砸數百億美元補貼，為什麼三星跟英特爾依然追不上台積電，讓台積電牢牢握住超過七成的全球晶圓代工市佔率？Peggy 與 Eric 從商業帳本白話拆解：2 奈米奈米片架構如何把初期良率拉上 65% 至 70%、撐起每片約 3 萬美元報價與 66% 至 68% 的驚人毛利率；再揭開 AI 時代最關鍵的 CoWoS 先進封裝產線如何從十多萬片月產能一路朝二十六萬片狂奔。節目同步正面對帳三星折價搶單與英特爾代工年虧逾百億美元的困境，並犀利檢視台積電面臨的三大現實硬傷——海外設廠成本、地緣與水電瓶頸、以及高資本支出循環風險，最後從台灣護國群山視角歸納三個長青觀察指標。</description>
-      <guid isPermaLink="false">tesla-morning-radio-2027-01-02</guid>
-      <pubDate>Sat, 02 Jan 2027 15:51:57 +0800</pubDate>
-      <enclosure url="https://op3.dev/e/orangestudiogo.github.io/morning-radio/2027-01-02.mp3?v=202701021551" length="13884230" type="audio/mpeg" />
+      <guid isPermaLink="false">tesla-morning-radio-2027-01-03-special</guid>
+      <pubDate>Sat, 02 Jan 2027 15:52:54 +0800</pubDate>
+      <enclosure url="https://op3.dev/e/orangestudiogo.github.io/morning-radio/2027-01-03-special.mp3?v=202701021552" length="13884230" type="audio/mpeg" />
       <itunes:duration>14:28</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
+      <title>[2027-01-02] 美股元旦休市緊盯開紅盤前五日與CES前瞻、美中AI監管元年上路、恒大境內主體破產對照比亞迪攻下巴西第四大車廠，歐盟挺台海現狀、英國能源帳單漲26%、法國艾瑞克風暴停電55萬戶，及日本搶晶片人才推自駕計程車、開雲銷毀15.7萬件精品與電玩農夫實戰夢</title>
+      <description>2027年1月2日星期六早安對談：美國元旦國定假日休市，節目搶先盤點下週一1月4日美股開紅盤焦點，包括華爾街緊盯的「前五個交易日指標」、1月6日登場的CES 2027 AI伺服器液冷與機器人大秀，以及1月中旬CPI與聯準會會議前的資金輪動。科技財經深度解析2027年成為全球AI監管元年：紐約州RAISE法案元旦生效納管OpenAI、Anthropic、Google、Meta、微軟與SpaceX六大實驗室，美國準眾議院議長傑福瑞斯受訪喊話暫停先進AI開發，中國亦公布首部全面AI法草案嚴控極端風險；同場對照中國恒大境內主體恒大地產遭裁定破產（申報債務約1.2兆人民幣），與比亞迪在巴西市占翻倍至8.4%躍居第四大車廠。世界大局聚焦歐盟元旦重申反對片面改變台海現狀、英國能源價格上限元旦大漲26%至年均2,166英鎊、英國撤離駐伊朗使館人員與聯合國維和部隊撤離黎巴嫩的中東局勢轉折，以及法國「艾瑞克風暴」釀55萬戶停電與加州跨年暴雨暴雪。東亞與生活商業聊Sony與日立聯手培育日本晶片設計工程師、日本開放無人計程車試救高齡偏鄉、Gucci母公司開雲集團揭露一年丟棄15.7萬件精品，最後以電玩農場玩家想辭職真種田遭老農吐槽與荷蘭萬人元旦跳冰海輕鬆收尾。</description>
+      <guid isPermaLink="false">tesla-morning-radio-2027-01-02</guid>
+      <pubDate>Sat, 02 Jan 2027 05:16:05 +0800</pubDate>
+      <enclosure url="https://op3.dev/e/orangestudiogo.github.io/morning-radio/2027-01-02.mp3?v=202701020516" length="24791711" type="audio/mpeg" />
+      <itunes:duration>25:49</itunes:duration>
       <itunes:episodeType>full</itunes:episodeType>
       <itunes:explicit>false</itunes:explicit>
     </item>
@@ -151,16 +161,6 @@
       <pubDate>Tue, 22 Dec 2026 05:25:58 +0800</pubDate>
       <enclosure url="https://op3.dev/e/orangestudiogo.github.io/morning-radio/2026-12-22.mp3?v=202612220525" length="25906408" type="audio/mpeg" />
       <itunes:duration>26:59</itunes:duration>
-      <itunes:episodeType>full</itunes:episodeType>
-      <itunes:explicit>false</itunes:explicit>
-    </item>
-    <item>
-      <title>[2026-12-21] Anthropic兩兆市值入那指百強對比OpenAI融資遭砍期、美參院一致過關晶片出口法案與星艦16號延飛，烏軍炸斷克里米亞大橋鐵路與美俄秘密和平案震驚歐洲、以黎兩國首都爆發大規模街頭衝突，及日本渡邊太太逆襲狂賺463億日圓、LG實體AI家務機器人與味千雞骨拉麵攻清真市場</title>
-      <description>2026年12月21日星期一早安對談：本週迎來聖誕假期交易天數縮短的一週，美股週一開盤前AI巨頭Anthropic正式透過快速通道納入那斯達克100指數，市值衝破2兆美元；反觀OpenAI卻因今年預估燒錢450億美元與6,000億美元長線算力基礎建設壓力，遭放款機構要求將晶片擔保貸款從5年縮短至3年，AI雙雄呈現兩樣情。科技與晶片焦點方面，美國參議院連夜無異議通過結合AI監管、晶片定位追蹤與盟友同步條款的出口管制法案送交眾議院，輝達執行長黃仁勳請辭11天後復職的風波持續在華府發酵；SpaceX星艦第16次試飛因地面推進劑洩漏臨時喊卡順延至備用發射時段，而背後撐腰的星鏈第三季網路連線營收已飆至52.5億美元、營業利益23.7億美元。國際大事鎖定兩大現場：烏克蘭動用逾200架無人機與國產紅鶴飛彈擊中克里米亞大橋鐵路段逾20次，繼上月斷公路後再令鐵路全面停擺，同時美烏俄敲定聖誕、跨年與東正教聖誕三段假期停火與逾3,000人換俘，教宗良十四世出面祝賀，但華爾街日報揭露美方特使在莫斯科拋出重塑歐洲安全架構構想，令普丁叫好、歐洲盟友震驚並出現情報裂痕；中東則見以色列特拉維夫反政府示威演變衝突致43警傷、45人被捕，新總理艾森科特強硬表態，同日黎巴嫩貝魯特湧入逾15萬名真主黨支持者反對解除武裝並傳出槍響傷亡，加上伊朗嚴冬燃料危機宣佈週二全國停班停課。東亞與生活商業解析日本外匯散戶渡邊太太趁日圓干預震盪今年前11月淨賺463億日圓創11年新高，本週日本央行總裁植田和男在升息至1.5%後將發表商界演說、高市早苗內閣支持率微降至58%且64%民眾認減食品稅抗通膨無感；韓國LG家電營益率跌至4.9%，全力轉進實體AI推出能摺衣服的家務機器人並將聯手輝達發表人形版；日本東京與大阪兩間京阪飯店以軟品牌加盟凱悅共享7,200萬會員網路，熊本味千拉麵端出熬煮逾4小時的雞白湯清真拉麵攻哈薩克與東南亞；最後以全美半年突破260萬通AI機器人代打電話實測，以及伊朗跟進伊拉克封殺首日狂賣38億美元的《GTA 6》趣聞愉快開啟星期一。</description>
-      <guid isPermaLink="false">tesla-morning-radio-2026-12-21</guid>
-      <pubDate>Mon, 21 Dec 2026 05:26:02 +0800</pubDate>
-      <enclosure url="https://op3.dev/e/orangestudiogo.github.io/morning-radio/2026-12-21.mp3?v=202612210526" length="25916439" type="audio/mpeg" />
-      <itunes:duration>27:00</itunes:duration>
       <itunes:episodeType>full</itunes:episodeType>
       <itunes:explicit>false</itunes:explicit>
     </item>
