@@ -33,6 +33,8 @@ TW_PRONUNCIATION_MAP = [
     ("業績", "業機"),        # ㄐㄧ, not jì
     ("成績", "成機"),        # ㄐㄧ, not jì
     ("績效", "機效"),        # ㄐㄧ, not jì
+    ("奇蹟", "奇機"),        # 台灣讀一聲 ㄑㄧˊ ㄐㄧ，大陸讀四聲 qí jì
+    ("CoWoS", "扣沃斯"),     # 2027-01-02 試聽抓到：TTS 會吞掉中間 Wo 唸成 cose/cokes，鎖定台積電標準念法 CO-woss
     # Reported by ear 2026-12-10 in the 日本機場大當機 segment: 當機 came out
     # ㄉㄤ ㄐㄧ (dāng jī). The crash sense is ㄉㄤˋ ㄐㄧ -- 蕩 (t2s -> 荡, dàng only)
     # is an unambiguous homophone. 當機立斷 really IS dāng, so it is pinned to
