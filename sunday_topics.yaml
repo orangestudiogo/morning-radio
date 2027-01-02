@@ -13,9 +13,11 @@ topics:
     youtube_video_id: "dgIaMxlBCi0"
 
   - id: tsmc-2nm-cowos-moat
-    status: queued
+    date: "2027-01-03"
+    status: done
     title: "台積電2奈米與CoWoS為何讓三星、Intel追不上？"
     angle: "從良率曲線、先進封裝瓶頸、客戶信任護城河與美國日本設廠成本，白話拆解台灣半導體不可取代的真正原因"
+    youtube_video_id: "7yNhATpPZ9I"
 
   - id: openai-vs-anthropic
     status: queued
